@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Cabang - Node.js Merchant</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #121212; }
+        
+        .canvas-bg { background-color: #1a1818; background-image: radial-gradient(#3D3535 1.5px, transparent 1.5px); background-size: 25px 25px; }
+        
+        .seat-draggable { position: absolute; width: 45px; height: 45px; background-color: #E5B887; color: #121212; display: flex; align-items: center; justify-content: center; font-weight: bold; border-radius: 8px; cursor: grab; border: 2px solid #b88d5f; user-select: none; box-shadow: 0 4px 6px rgba(0,0,0,0.3); transition: transform 0.1s; }
+        .seat-draggable:active { cursor: grabbing; transform: scale(1.1); box-shadow: 0 10px 15px rgba(0,0,0,0.5); z-index: 10; }
+    </style>
+</head>
+<body class="text-white p-6 md:p-10 selection:bg-[#E5B887] selection:text-[#121212]">
+    
+    <div class="max-w-5xl mx-auto">
+        <header class="mb-10 flex items-center justify-between">
+            <div>
+                <a href="/dashboard/cafes" class="text-gray-400 hover:text-[#E5B887] transition-colors mb-4 inline-flex items-center text-sm font-semibold">
+                    <i class="fas fa-arrow-left mr-2"></i> Kembali ke Cabang
+                </a>
+                <h1 class="text-3xl font-extrabold tracking-tight text-white">Kelola Cabang & Denah</h1>
+            </div>
+        </header>
+
+        <form action="/dashboard/cafe/<%= cafe.id %>/update" method="POST" enctype="multipart/form-data" id="cafeForm" class="space-y-8">
+            <div class="bg-[#1e1e1e]/60 backdrop-blur-md p-8 rounded-3xl border border-gray-800 shadow-2xl">
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                    <div>
+                        <label class="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Nama Cabang</label>
+                        <input type="text" name="name" value="<%= cafe.name %>" required class="w-full bg-[#121212] border border-gray-700 rounded-xl px-4 py-3.5 text-white focus:outline-none focus:border-[#E5B887] transition-colors">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Lokasi / Alamat</label>
+                        <input type="text" name="location" value="<%= cafe.location %>" required class="w-full bg-[#121212] border border-gray-700 rounded-xl px-4 py-3.5 text-white focus:outline-none focus:border-[#E5B887] transition-colors">
+                    </div>
+                </div>
+
+                <div class="mb-6">
+                    <label class="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Deskripsi</label>
+                    <textarea name="description" rows="3" required class="w-full bg-[#121212] border border-gray-700 rounded-xl px-4 py-3.5 text-white focus:outline-none focus:border-[#E5B887] transition-colors resize-none"><%= cafe.description %></textarea>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8 border-t border-gray-800 pt-6">
+                    <div>
+                        <label class="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Kapasitas Maksimal</label>
+                        <div class="flex space-x-2">
+                            <input type="number" id="total_capacity" name="total_capacity" value="<%= cafe.total_capacity %>" required class="w-full bg-[#121212] border border-gray-700 rounded-xl px-4 py-3.5 text-white focus:outline-none focus:border-[#E5B887]">
+                            <button type="button" id="btn-sync-seats" class="bg-blue-900/30 hover:bg-blue-600 text-blue-400 hover:text-white border border-blue-700/50 px-4 rounded-xl transition text-xs font-bold whitespace-nowrap" title="Generate ulang kursi di kanvas">
+                                <i class="fas fa-sync-alt"></i> Sync
+                            </button>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-2"><i class="far fa-clock mr-1 text-green-400"></i> Jam Buka</label>
+                        <input type="time" name="open_time" value="<%= cafe.open_time %>" required class="w-full bg-[#121212] border border-gray-700 rounded-xl px-4 py-3.5 text-white focus:outline-none focus:border-[#E5B887]" style="color-scheme: dark;">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-2"><i class="far fa-clock mr-1 text-red-400"></i> Jam Tutup</label>
+                        <input type="time" name="close_time" value="<%= cafe.close_time %>" required class="w-full bg-[#121212] border border-gray-700 rounded-xl px-4 py-3.5 text-white focus:outline-none focus:border-[#E5B887]" style="color-scheme: dark;">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Ganti Foto Cabang (Opsional)</label>
+                        <div class="relative bg-[#121212] border border-dashed border-gray-600 rounded-xl px-4 py-6 text-center hover:border-[#E5B887] transition-colors cursor-pointer">
+                            <input type="file" name="image" accept="image/*" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
+                            <div class="pointer-events-none text-gray-400">
+                                <i class="fas fa-camera text-3xl mb-2"></i>
+                                <p class="text-sm font-semibold text-white">Klik atau seret gambar baru ke sini</p>
+                                <p class="text-xs mt-1">Biarkan kosong jika tidak ingin mengubah foto</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Ganti Dokumen Legalitas (Opsional)</label>
+                        <div class="relative bg-[#121212] border border-dashed border-gray-600 rounded-xl px-4 py-6 text-center hover:border-[#E5B887] transition-colors cursor-pointer">
+                            <input type="file" name="document" accept=".pdf,.doc,.docx" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
+                            <div class="pointer-events-none text-gray-400">
+                                <i class="fas fa-file-pdf text-3xl mb-2"></i>
+                                <p class="text-sm font-semibold text-white">Klik atau seret dokumen baru ke sini</p>
+                                <p class="text-xs mt-1">Biarkan kosong jika tidak mengubah (PDF/Doc)</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-10 pt-8 border-t border-gray-800">
+                    <div class="mb-4">
+                        <h3 class="text-xl font-bold text-[#E5B887] flex items-center"><i class="fas fa-object-group mr-2"></i> Editor Denah Visual</h3>
+                        <p class="text-sm text-gray-400 mt-1">Geser kotak kursi di bawah untuk membuat denah. Pelanggan dan Kasir akan melihat tata letak ini.</p>
+                    </div>
+                    
+                    <div class="w-full h-8 bg-[#121212] rounded-t-xl flex items-center justify-center border border-gray-700 border-b-0">
+                        <span class="text-[10px] font-bold text-gray-500 tracking-[0.2em] uppercase">⬇️ Area Meja Kasir / Bar ⬇️</span>
+                    </div>
+
+                    <div id="canvas-area" class="relative w-full h-[500px] canvas-bg border border-gray-700 rounded-b-xl overflow-hidden shadow-inner">
+                        </div>
+                    <input type="hidden" name="layout_map" id="layout_map_input">
+                </div>
+            </div>
+
+            <button type="submit" class="w-full bg-gradient-to-r from-[#E5B887] to-[#d4a06d] text-[#121212] font-extrabold py-4 rounded-xl shadow-lg hover:shadow-[#E5B887]/30 transition-all duration-300 text-lg flex items-center justify-center">
+                <i class="fas fa-save mr-2"></i> Simpan Perubahan & Denah
+            </button>
+        </form>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const canvas = document.getElementById('canvas-area');
+            const totalCapacityInput = document.getElementById('total_capacity');
+            const btnSync = document.getElementById('btn-sync-seats');
+            const form = document.getElementById('cafeForm');
+            const layoutInput = document.getElementById('layout_map_input');
+
+            const savedLayoutRaw = '<%- cafe.layout_map || "[]" %>'; 
+            let savedLayout = [];
+
+            try {
+                savedLayout = JSON.parse(savedLayoutRaw);
+            } catch (e) { console.error("Format layout database rusak", e); }
+
+            function renderSeats() {
+                canvas.innerHTML = '';
+                let capacity = parseInt(totalCapacityInput.value) || 0;
+                
+                if(savedLayout && savedLayout.length > 0 && savedLayout.length === capacity) {
+                    savedLayout.forEach(seat => {
+                        createSeatElement(seat.label, seat.x, seat.y);
+                    });
+                } else {
+                    let col = 0;
+                    let row = 0;
+                    const seatSize = 55;
+                    
+                    for(let i = 1; i <= capacity; i++) {
+                        let rowLabel = String.fromCharCode(65 + Math.floor((i-1) / 8));
+                        let colLabel = ((i-1) % 8) + 1; 
+                        let seatLabel = rowLabel + colLabel;
+
+                        let x = 20 + (col * seatSize);
+                        let y = 20 + (row * seatSize);
+                        
+                        createSeatElement(seatLabel, x, y);
+
+                        col++;
+                        if(col > 7) { col = 0; row++; }
+                    }
+                }
+            }
+
+            function createSeatElement(label, x, y) {
+                let div = document.createElement('div');
+                div.className = 'seat-draggable';
+                div.innerText = label;
+                div.setAttribute('data-seat', label);
+
+                const maxX = canvas.offsetWidth - 45;
+                const maxY = canvas.offsetHeight - 45;
+                
+                div.style.left = (x > maxX ? maxX : (x < 0 ? 0 : x)) + 'px';
+                div.style.top = (y > maxY ? maxY : (y < 0 ? 0 : y)) + 'px';
+
+                canvas.appendChild(div);
+                makeDraggable(div);
+            }
+
+            function makeDraggable(el) {
+                let pos1 = 0, pos2 = 0, pos3 = 0, pos4 = 0;
+                el.onmousedown = dragMouseDown;
+
+                function dragMouseDown(e) {
+                    e.preventDefault();
+                    pos3 = e.clientX;
+                    pos4 = e.clientY;
+                    document.onmouseup = closeDragElement;
+                    document.onmousemove = elementDrag;
+                    el.style.zIndex = 100;
+                }
+
+                function elementDrag(e) {
+                    e.preventDefault();
+                    pos1 = pos3 - e.clientX;
+                    pos2 = pos4 - e.clientY;
+                    pos3 = e.clientX;
+                    pos4 = e.clientY;
+
+                    let newTop = el.offsetTop - pos2;
+                    let newLeft = el.offsetLeft - pos1;
+                    
+                    if(newTop < 0) newTop = 0;
+                    if(newLeft < 0) newLeft = 0;
+                    if(newTop + el.offsetHeight > canvas.offsetHeight) newTop = canvas.offsetHeight - el.offsetHeight;
+                    if(newLeft + el.offsetWidth > canvas.offsetWidth) newLeft = canvas.offsetWidth - el.offsetWidth;
+
+                    el.style.top = newTop + "px";
+                    el.style.left = newLeft + "px";
+                }
+
+                function closeDragElement() {
+                    document.onmouseup = null;
+                    document.onmousemove = null;
+                    el.style.zIndex = 1;
+                }
+            }
+
+            btnSync.addEventListener('click', function() {
+                if(confirm("Generate ulang denah? Semua posisi yang sudah Anda geser akan kembali berbaris rapi.")) {
+                    savedLayout = []; 
+                    renderSeats();
+                }
+            });
+
+            form.addEventListener('submit', function() {
+                const finalLayout = [];
+                document.querySelectorAll('.seat-draggable').forEach(seat => {
+                    finalLayout.push({
+                        label: seat.getAttribute('data-seat'),
+                        x: seat.offsetLeft,
+                        y: seat.offsetTop
+                    });
+                });
+                layoutInput.value = JSON.stringify(finalLayout);
+            });
+
+            renderSeats();
+        });
+    </script>
+</body>
+</html>

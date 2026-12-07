@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tambah Menu - Node.js Merchant</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #121212; }
+    </style>
+</head>
+<body class="text-gray-200 min-h-screen flex items-center justify-center p-6 selection:bg-[#E5B887] selection:text-[#121212]">
+
+    <div class="w-full max-w-2xl bg-[#1e1e1e]/60 backdrop-blur-md p-8 md:p-10 rounded-3xl border border-gray-800 shadow-2xl relative overflow-hidden">
+        <div class="absolute top-[-20%] right-[-10%] w-[50%] h-[50%] bg-[#E5B887]/5 rounded-full blur-[100px] pointer-events-none"></div>
+
+        <header class="mb-8 relative z-10">
+            <a href="/dashboard/cafes" class="text-gray-400 hover:text-[#E5B887] transition-colors mb-4 inline-flex items-center text-sm font-semibold">
+                <i class="fas fa-arrow-left mr-2"></i> Kembali ke Cabang
+            </a>
+            <h1 class="text-3xl font-extrabold text-white tracking-tight">Tambah Menu Baru</h1>
+            <p class="text-gray-400 text-sm mt-1">Tambahkan makanan atau minuman untuk cabang ini.</p>
+        </header>
+
+        <form action="/dashboard/cafe/<%= cafeId %>/menu/store" method="POST" enctype="multipart/form-data" class="space-y-6 relative z-10">
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label class="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Nama Menu</label>
+                    <input type="text" name="name" required placeholder="Cth: Kopi Susu Aren" class="w-full bg-[#121212] border border-gray-700 rounded-xl px-4 py-3.5 text-white focus:outline-none focus:border-[#E5B887] transition-colors">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Harga (Rp)</label>
+                    <input type="number" name="price" required min="0" placeholder="Cth: 25000" class="w-full bg-[#121212] border border-gray-700 rounded-xl px-4 py-3.5 text-white focus:outline-none focus:border-[#E5B887] transition-colors">
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Kategori</label>
+                <div class="flex space-x-4">
+                    <label class="flex-1 cursor-pointer">
+                        <input type="radio" name="type" value="beverage" required class="peer sr-only">
+                        <div class="text-center px-4 py-3 bg-[#121212] border border-gray-700 rounded-xl text-gray-400 peer-checked:bg-[#E5B887]/10 peer-checked:border-[#E5B887] peer-checked:text-[#E5B887] transition-all font-semibold">
+                            <i class="fas fa-coffee mr-2"></i> Minuman
+                        </div>
+                    </label>
+                    <label class="flex-1 cursor-pointer">
+                        <input type="radio" name="type" value="food" required class="peer sr-only">
+                        <div class="text-center px-4 py-3 bg-[#121212] border border-gray-700 rounded-xl text-gray-400 peer-checked:bg-[#E5B887]/10 peer-checked:border-[#E5B887] peer-checked:text-[#E5B887] transition-all font-semibold">
+                            <i class="fas fa-hamburger mr-2"></i> Makanan
+                        </div>
+                    </label>
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Deskripsi</label>
+                <textarea name="description" rows="3" required placeholder="Ceritakan kelezatan menu ini..." class="w-full bg-[#121212] border border-gray-700 rounded-xl px-4 py-3.5 text-white focus:outline-none focus:border-[#E5B887] transition-colors resize-none"></textarea>
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Foto Menu</label>
+                <div class="relative bg-[#121212] border border-dashed border-gray-600 rounded-xl px-4 py-6 text-center hover:border-[#E5B887] transition-colors cursor-pointer">
+                    <input type="file" name="menu_image" accept="image/*" required class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
+                    <div class="pointer-events-none text-gray-400">
+                        <i class="fas fa-cloud-upload-alt text-3xl mb-2"></i>
+                        <p class="text-sm font-semibold text-white">Klik atau seret gambar ke sini</p>
+                        <p class="text-xs mt-1">Maks. 2MB (JPG, PNG)</p>
+                    </div>
+                </div>
+            </div>
+
+            <button type="submit" class="w-full bg-gradient-to-r from-[#E5B887] to-[#d4a06d] text-[#121212] font-extrabold py-4 rounded-xl shadow-lg hover:shadow-[#E5B887]/30 transition-all duration-300 mt-4">
+                <i class="fas fa-save mr-2"></i> Simpan Menu
+            </button>
+        </form>
+    </div>
+
+</body>
+</html>

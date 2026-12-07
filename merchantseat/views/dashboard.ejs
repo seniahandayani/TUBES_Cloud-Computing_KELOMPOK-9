@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Merchant Portal - BookMySeat</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+        
+        body { 
+            font-family: 'Plus Jakarta Sans', sans-serif; 
+            background-color: #121212; 
+        }
+        
+        .custom-scrollbar::-webkit-scrollbar { 
+            height: 6px; 
+            width: 6px; 
+        }
+        .custom-scrollbar::-webkit-scrollbar-track { 
+            background: transparent; 
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb { 
+            background: #3f3f46; 
+            border-radius: 10px; 
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { 
+            background: #E5B887; 
+        }
+
+        .glass-panel { 
+            background: rgba(42, 38, 38, 0.4); 
+            backdrop-filter: blur(16px); 
+            -webkit-backdrop-filter: blur(16px); 
+            border-right: 1px solid rgba(255, 255, 255, 0.05); 
+        }
+    </style>
+</head>
+<body class="text-gray-200 h-screen flex overflow-hidden selection:bg-[#E5B887] selection:text-[#121212]">
+
+    <aside class="w-72 glass-panel h-full flex flex-col justify-between shrink-0 shadow-2xl relative z-20">
+        <div>
+            <div class="h-20 flex items-center px-8 border-b border-gray-800/60 mb-6">
+                <div class="bg-[#E5B887] text-[#121212] p-2 rounded-xl mr-3 shadow-lg shadow-[#E5B887]/20">
+                    <i class="fas fa-store"></i>
+                </div>
+                <div class="flex flex-col">
+                    <span class="text-xl font-extrabold tracking-tight text-white leading-none">
+                        BookMy<span class="text-[#E5B887]">Seat</span>
+                    </span>
+                    <span class="text-[10px] text-gray-500 font-bold uppercase tracking-widest mt-1">
+                        Merchant Portal
+                    </span>
+                </div>
+            </div>
+
+            <nav class="px-4 space-y-2">
+                <a href="/dashboard" class="flex items-center px-4 py-3.5 rounded-2xl transition-all duration-300 font-semibold <%= page === 'overview' ? 'bg-[#E5B887] text-[#121212]' : 'text-gray-400 hover:bg-white/5 hover:text-white' %>">
+                    <i class="fas fa-chart-pie w-6 text-lg"></i> 
+                    Statistik Cafe
+                </a>
+                
+                <a href="/dashboard/cafes" class="flex items-center px-4 py-3.5 rounded-2xl transition-all duration-300 font-semibold <%= page === 'cafes' ? 'bg-[#E5B887] text-[#121212]' : 'text-gray-400 hover:bg-white/5 hover:text-white' %>">
+                    <i class="fas fa-store-alt w-6 text-lg"></i> 
+                    Cabang & Kasir
+                </a>
+
+                <a href="/dashboard/bookings" class="flex items-center px-4 py-3.5 rounded-2xl transition-all duration-300 font-semibold <%= page === 'bookings' ? 'bg-[#E5B887] text-[#121212]' : 'text-gray-400 hover:bg-white/5 hover:text-white' %>">
+                    <i class="fas fa-receipt w-6 text-lg"></i> 
+                    Data Reservasi
+                </a>
+
+                <a href="/dashboard/finance" class="flex items-center px-4 py-3.5 rounded-2xl transition-all duration-300 font-semibold <%= page === 'finance' ? 'bg-[#E5B887] text-[#121212]' : 'text-gray-400 hover:bg-white/5 hover:text-white' %>">
+                    <i class="fas fa-wallet w-6 text-lg"></i> 
+                    Keuangan
+                </a>
+
+                <% if (user.role === 'merchant') { %>
+                    <a href="/dashboard/team" class="flex items-center px-4 py-3.5 rounded-2xl transition-all duration-300 font-semibold <%= page === 'team' ? 'bg-[#E5B887] text-[#121212]' : 'text-gray-400 hover:bg-white/5 hover:text-white' %>">
+                        <i class="fas fa-users-cog w-6 text-lg"></i> 
+                        Tim & Akses
+                    </a>
+                <% } %>
+            </nav>
+        </div>
+
+        <div class="p-6 border-t border-gray-800/60">
+            <div class="flex items-center bg-[#1e1e1e]/80 p-3 rounded-2xl border border-gray-700/50 mb-4">
+                <img src="https://ui-avatars.com/api/?name=<%= encodeURIComponent(user.name) %>&background=E5B887&color=121212" alt="Avatar" class="w-10 h-10 rounded-xl mr-3 border border-gray-600">
+                <div class="flex flex-col overflow-hidden">
+                    <span class="font-bold text-sm text-white truncate"><%= user.name %></span>
+                    <span class="text-[10px] text-[#E5B887] font-semibold mt-0.5 uppercase tracking-wider truncate"><%= user.role === 'merchant' ? 'Pemilik' : 'Manajer' %></span>
+                </div>
+            </div>
+            <a href="/logout" class="w-full flex items-center justify-center py-2.5 rounded-xl bg-red-900/10 text-red-400 hover:bg-red-500 hover:text-white transition-all font-bold">
+                <i class="fas fa-power-off mr-2"></i> Logout System
+            </a>
+        </div>
+    </aside>
+
+    <main class="flex-1 h-full overflow-y-auto custom-scrollbar relative">
+        <div class="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-[#E5B887]/5 rounded-full blur-[120px] pointer-events-none"></div>
+        
+        <div class="max-w-6xl mx-auto px-8 py-12 relative z-10">
+
+            <% if (page === 'overview') { %>
+                <header class="mb-10">
+                    <h1 class="text-4xl font-extrabold text-white mb-2 tracking-tight">Hai, <%= user.name.split(' ')[0] %>! 👋</h1>
+                    <p class="text-gray-400 text-sm md:text-base">Ini adalah ringkasan performa bisnismu hari ini.</p>
+                </header>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                    <div class="bg-[#1e1e1e]/60 backdrop-blur-md p-6 rounded-3xl border border-gray-800 shadow-xl relative overflow-hidden group">
+                        <div class="flex items-center justify-between mb-4 relative z-10">
+                            <div class="w-12 h-12 rounded-2xl bg-green-900/30 text-green-400 flex items-center justify-center border border-green-700/50">
+                                <i class="fas fa-rupiah-sign text-xl"></i>
+                            </div>
+                        </div>
+                        <p class="text-gray-400 font-semibold text-xs uppercase tracking-widest mb-1 relative z-10">Saldo Tersedia</p>
+                        <h3 class="text-3xl font-black text-white relative z-10">Rp <%= availableBalance.toLocaleString('id-ID') %></h3>
+                        <div class="absolute -right-6 -bottom-6 text-[#E5B887] opacity-[0.03] group-hover:opacity-[0.08] transition-opacity duration-300">
+                            <i class="fas fa-wallet text-[150px]"></i>
+                        </div>
+                    </div>
+
+                    <div class="bg-[#1e1e1e]/60 backdrop-blur-md p-6 rounded-3xl border border-gray-800 shadow-xl relative overflow-hidden group">
+                        <div class="flex items-center justify-between mb-4 relative z-10">
+                            <div class="w-12 h-12 rounded-2xl bg-blue-900/30 text-blue-400 flex items-center justify-center border border-blue-700/50">
+                                <i class="fas fa-receipt text-xl"></i>
+                            </div>
+                        </div>
+                        <p class="text-gray-400 font-semibold text-xs uppercase tracking-widest mb-1 relative z-10">Total Transaksi</p>
+                        <h3 class="text-3xl font-black text-white relative z-10">
+                            <%= totalBookings %> <span class="text-lg text-gray-500 font-medium">Reservasi</span>
+                        </h3>
+                        <div class="absolute -right-6 -bottom-6 text-[#E5B887] opacity-[0.03] group-hover:opacity-[0.08] transition-opacity duration-300">
+                            <i class="fas fa-chart-line text-[150px]"></i>
+                        </div>
+                    </div>
+
+                    <div class="bg-[#1e1e1e]/60 backdrop-blur-md p-6 rounded-3xl border border-gray-800 shadow-xl relative overflow-hidden group">
+                        <div class="flex items-center justify-between mb-4 relative z-10">
+                            <div class="w-12 h-12 rounded-2xl bg-purple-900/30 text-purple-400 flex items-center justify-center border border-purple-700/50">
+                                <i class="fas fa-store text-xl"></i>
+                            </div>
+                        </div>
+                        <p class="text-gray-400 font-semibold text-xs uppercase tracking-widest mb-1 relative z-10">Cabang Dikelola</p>
+                        <h3 class="text-3xl font-black text-white relative z-10">
+                            <%= activeCafes %> <span class="text-lg text-gray-500 font-medium">Lokasi</span>
+                        </h3>
+                        <div class="absolute -right-6 -bottom-6 text-[#E5B887] opacity-[0.03] group-hover:opacity-[0.08] transition-opacity duration-300">
+                            <i class="fas fa-map-marked-alt text-[150px]"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-[#1e1e1e]/60 backdrop-blur-md p-6 rounded-3xl border border-gray-800 shadow-xl flex flex-col md:flex-row items-center justify-between mb-12">
+                    <div class="mb-4 md:mb-0 w-full md:w-1/2 pr-4">
+                        <h2 class="text-xl font-bold text-white mb-2 flex items-center">
+                            <i class="fas fa-qrcode mr-2 text-[#E5B887]"></i> Fast Check-in
+                        </h2>
+                        <p class="text-gray-400 text-sm leading-relaxed">Masukkan kode BMS pelanggan. Kode otomatis hangus jika pelanggan terlambat lebih dari 1 jam dari jadwal.</p>
+                    </div>
+                    
+                    <div class="w-full md:w-1/2 flex flex-col items-end">
+                        <form action="/dashboard/checkin" method="POST" class="w-full max-w-md flex relative shadow-lg">
+                            <input type="text" name="booking_code" placeholder="Cth: BMS-12345" required autocomplete="off" class="w-full bg-[#121212] border border-gray-700 rounded-l-xl px-5 py-3.5 text-white font-mono tracking-widest focus:outline-none focus:border-[#E5B887] uppercase placeholder-gray-700 transition-colors">
+                            <button type="submit" class="bg-gradient-to-r from-[#E5B887] to-[#d4a06d] text-[#121212] font-extrabold px-6 py-3.5 rounded-r-xl transition-all hover:shadow-[#E5B887]/30 flex items-center whitespace-nowrap shrink-0">
+                                Check-in <i class="fas fa-sign-in-alt ml-2"></i>
+                            </button>
+                        </form>
+                        
+                        <% if (typeof checkinError !== 'undefined' && checkinError) { %>
+                            <div class="text-red-400 text-sm mt-3 font-semibold w-full max-w-md bg-red-900/20 p-3 rounded-xl border border-red-500/30 flex items-start animate-pulse">
+                                <i class="fas fa-exclamation-triangle mt-0.5 mr-2"></i> <%= checkinError %>
+                            </div>
+                        <% } %>
+                        <% if (typeof checkinSuccess !== 'undefined' && checkinSuccess) { %>
+                            <div class="text-green-400 text-sm mt-3 font-semibold w-full max-w-md bg-green-900/20 p-3 rounded-xl border border-green-500/30 flex items-start shadow-[0_0_15px_rgba(74,222,128,0.2)]">
+                                <i class="fas fa-check-circle mt-0.5 mr-2"></i> <%= checkinSuccess %>
+                            </div>
+                        <% } %>
+                    </div>
+                </div>
+            <% } %>
+
+            <% if (page === 'cafes') { %>
+                <header class="mb-10 flex justify-between items-end">
+                    <div>
+                        <h1 class="text-4xl font-extrabold text-white mb-2 tracking-tight">Cabang Anda</h1>
+                        <p class="text-gray-400 text-sm">Kelola jam operasional, menu, dan denah interaktif kasir.</p>
+                    </div>
+                    <% if (user.role === 'merchant') { %>
+                        <a href="/dashboard/cafe/create" class="bg-gradient-to-r from-[#E5B887] to-[#d4a06d] text-[#121212] font-extrabold px-6 py-3 rounded-xl shadow-lg hover:shadow-[#E5B887]/30 transition-all">
+                            <i class="fas fa-plus mr-2"></i> Tambah Cabang
+                        </a>
+                    <% } %>
+                </header>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 gap-6">
+                    <% myCafes.forEach(function(cafe) { %>
+                        <div class="bg-[#1e1e1e]/60 backdrop-blur-md rounded-3xl overflow-hidden border border-gray-800 shadow-xl hover:border-gray-600 transition-colors duration-300 flex flex-col group">
+                            <div class="relative h-40 overflow-hidden">
+                                <div class="absolute inset-0 bg-gradient-to-t from-[#121212] via-transparent to-transparent z-10"></div>
+                                <img src="http://localhost:8000/storage/<%= cafe.image %>" onerror="this.src='/<%= cafe.image %>'" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                                <div class="absolute bottom-4 left-5 z-20 w-[90%]">
+                                    <h3 class="font-extrabold text-xl text-white truncate drop-shadow-md"><%= cafe.name %></h3>
+                                    <p class="text-xs text-[#E5B887] font-semibold drop-shadow-md mt-1">
+                                        <i class="far fa-clock mr-1"></i> <%= cafe.open_time.slice(0,5) %> - <%= cafe.close_time.slice(0,5) %> WIB
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="p-5 flex flex-col flex-grow">
+                                <div class="flex items-center justify-between mb-5 bg-[#121212] p-3 rounded-2xl border border-gray-800/80">
+                                    <span class="text-[10px] text-gray-500 font-bold uppercase tracking-widest">Kapasitas</span>
+                                    <div class="flex items-center space-x-2">
+                                        <span class="w-2 h-2 rounded-full <%= cafe.available_slots > 0 ? 'bg-green-500 animate-pulse' : 'bg-red-500' %>"></span>
+                                        <span class="text-xs font-bold <%= cafe.available_slots > 0 ? 'text-gray-200' : 'text-red-400' %>">
+                                            <%= cafe.available_slots %> / <%= cafe.total_capacity %> Kursi
+                                        </span>
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-2 gap-2 mt-auto">
+                                    <button 
+                                        class="btn-kasir col-span-2 bg-gradient-to-r from-[#E5B887] to-[#d4a06d] text-[#121212] font-extrabold py-3 rounded-xl transition-all duration-300 shadow-lg hover:shadow-[#E5B887]/30 flex items-center justify-center text-sm"
+                                        data-id="<%= cafe.id %>"
+                                        data-name="<%= cafe.name %>"
+                                        data-layout='<%= cafe.layout_map || "[]" %>'
+                                        data-locked='<%= cafe.locked_seats || "[]" %>'
+                                        data-capacity="<%= cafe.total_capacity %>"
+                                        data-available="<%= cafe.available_slots %>">
+                                        <i class="fas fa-desktop mr-2"></i> Mode Kasir Walk-in
+                                    </button>
+                                    
+                                    <a href="/dashboard/cafe/<%= cafe.id %>/menu/create" class="bg-[#2A2626] hover:bg-gray-700 text-white font-semibold py-2.5 rounded-xl border border-gray-600 transition-colors duration-300 flex items-center justify-center text-sm">
+                                        <i class="fas fa-utensils mr-2 text-gray-400"></i> Kelola Menu
+                                    </a>
+                                    <a href="/dashboard/cafe/<%= cafe.id %>/edit" class="bg-[#2A2626] hover:bg-gray-700 text-white font-semibold py-2.5 rounded-xl border border-gray-600 transition-colors duration-300 flex items-center justify-center text-sm">
+                                        <i class="fas fa-cog mr-2 text-gray-400"></i> Edit Cabang
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    <% }); %>
+                </div>
+            <% } %>
+
+            <% if (page === 'bookings') { %>
+                <header class="mb-8">
+                    <h1 class="text-4xl font-extrabold text-white mb-2 tracking-tight">Semua Reservasi</h1>
+                    <p class="text-gray-400 text-sm">Rekapitulasi seluruh riwayat pesanan dari berbagai cabang.</p>
+                </header>
+
+                <% if (typeof bookingError !== 'undefined' && bookingError) { %>
+                    <div class="mb-6 text-red-400 text-sm font-semibold w-full bg-red-900/20 p-4 rounded-xl border border-red-500/30 flex items-center">
+                        <i class="fas fa-exclamation-triangle mr-3 text-lg"></i> <%= bookingError %>
+                    </div>
+                <% } %>
+                <% if (typeof bookingSuccess !== 'undefined' && bookingSuccess) { %>
+                    <div class="mb-6 text-green-400 text-sm font-semibold w-full bg-green-900/20 p-4 rounded-xl border border-green-500/30 flex items-center shadow-[0_0_15px_rgba(74,222,128,0.1)]">
+                        <i class="fas fa-check-circle mr-3 text-lg"></i> <%= bookingSuccess %>
+                    </div>
+                <% } %>
+
+                <div class="bg-[#1e1e1e]/60 backdrop-blur-md rounded-3xl overflow-hidden border border-gray-800 shadow-2xl">
+                    <div class="overflow-x-auto custom-scrollbar h-[600px]">
+                        <table class="w-full text-left border-collapse whitespace-nowrap">
+                            <thead class="bg-[#121212] text-gray-500 text-[10px] uppercase tracking-widest sticky top-0 z-10 shadow-sm border-b border-gray-800">
+                                <tr>
+                                    <th class="px-6 py-5 font-bold">Booking ID & Cafe</th>
+                                    <th class="px-6 py-5 font-bold">Pelanggan</th>
+                                    <th class="px-6 py-5 font-bold">Jadwal Kedatangan</th>
+                                    <th class="px-6 py-5 font-bold">Detail Kursi</th>
+                                    <th class="px-6 py-5 font-bold text-right">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-800/60">
+                                <% 
+                                    if (allBookings && allBookings.length > 0) {
+                                        allBookings.forEach(function(booking) {
+                                            let d = new Date(booking.reservation_date);
+                                            let dateString = d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+                                            
+                                            let statusConfig = {
+                                                'completed': { color: 'text-green-400', bg: 'bg-green-400/10', border: 'border-green-400/20', icon: 'fa-check-double', label: 'Selesai' },
+                                                'upcoming': { color: 'text-[#E5B887]', bg: 'bg-[#E5B887]/10', border: 'border-[#E5B887]/20', icon: 'fa-clock', label: 'Mendatang' },
+                                                'seated': { color: 'text-blue-400', bg: 'bg-blue-400/10', border: 'border-blue-400/20', icon: 'fa-chair', label: 'Sedang Duduk' },
+                                                'cancelled': { color: 'text-red-400', bg: 'bg-red-400/10', border: 'border-red-400/20', icon: 'fa-times-circle', label: 'Dibatalkan' }
+                                            };
+                                            let conf = statusConfig[booking.status] || statusConfig['upcoming'];
+                                %>
+                                    <tr class="hover:bg-white/[0.02] transition-colors duration-200 group">
+                                        <td class="px-6 py-5">
+                                            <div class="font-mono text-sm font-bold text-white group-hover:text-[#E5B887] transition-colors"><%= booking.booking_code %></div>
+                                            <div class="text-xs text-gray-500 mt-1"><%= booking.cafe_name %></div>
+                                        </td>
+                                        <td class="px-6 py-5">
+                                            <div class="font-semibold text-gray-200 text-sm flex items-center">
+                                                <div class="w-6 h-6 rounded-full bg-gray-800 flex items-center justify-center text-[10px] mr-2 text-gray-400 border border-gray-700">
+                                                    <%= (booking.user_name || 'U').charAt(0) %>
+                                                </div>
+                                                <%= booking.user_name || 'User Dihapus' %>
+                                            </div>
+                                            <div class="text-xs text-gray-500 mt-1 ml-8"><%= booking.guests %> Pax</div>
+                                        </td>
+                                        <td class="px-6 py-5">
+                                            <div class="text-sm font-medium text-gray-300"><%= dateString %></div>
+                                            <div class="text-xs text-gray-500 mt-1">
+                                                <i class="far fa-clock mr-1 text-gray-600"></i> <%= booking.reservation_time.slice(0,5) %> WIB
+                                            </div>
+                                        </td>
+                                        <td class="px-6 py-5">
+                                            <span class="inline-flex items-center bg-[#121212] border border-gray-700 px-3 py-1.5 rounded-lg text-xs font-mono font-bold text-gray-300 shadow-inner">
+                                                <i class="fas fa-chair text-gray-500 mr-2 text-[10px]"></i> <%= booking.selected_seats || 'Walk-in / None' %>
+                                            </span>
+                                        </td>
+                                        <td class="px-6 py-5 text-right">
+                                            <div class="flex flex-col items-end space-y-2">
+                                                <span class="inline-flex items-center px-3 py-1.5 rounded-full text-[11px] font-bold tracking-wide uppercase <%= conf.bg %> <%= conf.color %> <%= conf.border %> border">
+                                                    <i class="fas <%= conf.icon %> mr-1.5"></i> <%= conf.label %>
+                                                </span>
+                                                <% if (booking.status === 'seated') { %>
+                                                    <form action="/dashboard/booking/<%= booking.id %>/complete" method="POST" class="m-0 p-0">
+                                                        <button type="submit" onclick="return confirm('Pelanggan sudah pulang? Kursi akan dikembalikan ke sistem secara otomatis.')" class="bg-blue-600 hover:bg-blue-500 text-white text-[10px] font-bold px-3 py-1.5 rounded-lg transition-all shadow-md flex items-center mt-1">
+                                                            <i class="fas fa-sign-out-alt mr-1.5"></i> Check-Out
+                                                        </button>
+                                                    </form>
+                                                <% } %>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                <%      });
+                                    } else { 
+                                %>
+                                    <tr>
+                                        <td colspan="5" class="px-6 py-20 text-center">
+                                            <div class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-gray-800/30 mb-4 text-gray-600 text-3xl">
+                                                <i class="fas fa-folder-open"></i>
+                                            </div>
+                                            <p class="text-gray-400 text-sm font-medium">Belum ada riwayat reservasi yang tercatat.</p>
+                                        </td>
+                                    </tr>
+                                <% } %>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            <% } %>
+
+            <% if (page === 'finance') { %>
+                <header class="mb-8 flex justify-between items-end">
+                    <div>
+                        <h1 class="text-4xl font-extrabold text-white mb-2 tracking-tight">Keuangan</h1>
+                        <p class="text-gray-400 text-sm">Tarik saldo pendapatan Anda ke rekening bank tujuan.</p>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-xs text-gray-500 uppercase font-bold tracking-widest mb-1">Total Saldo Bisa Ditarik</p>
+                        <h2 class="text-3xl font-black text-[#E5B887]">Rp <%= availableBalance.toLocaleString('id-ID') %></h2>
+                    </div>
+                </header>
+
+                <% if (typeof financeError !== 'undefined' && financeError) { %>
+                    <div class="mb-6 text-red-400 text-sm font-semibold w-full bg-red-900/20 p-4 rounded-xl border border-red-500/30 flex items-center">
+                        <i class="fas fa-exclamation-triangle mr-3 text-lg"></i> <%= financeError %>
+                    </div>
+                <% } %>
+                <% if (typeof financeSuccess !== 'undefined' && financeSuccess) { %>
+                    <div class="mb-6 text-green-400 text-sm font-semibold w-full bg-green-900/20 p-4 rounded-xl border border-green-500/30 flex items-center shadow-[0_0_15px_rgba(74,222,128,0.1)]">
+                        <i class="fas fa-check-circle mr-3 text-lg"></i> <%= financeSuccess %>
+                    </div>
+                <% } %>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <div class="bg-[#1e1e1e]/60 backdrop-blur-md p-6 rounded-3xl border border-gray-800 shadow-xl relative overflow-hidden h-fit">
+                        <h3 class="font-bold text-white mb-6 flex items-center text-lg">
+                            <i class="fas fa-money-bill-wave mr-3 text-[#E5B887]"></i> Form Penarikan Dana
+                        </h3>
+                        <form action="/dashboard/withdraw" method="POST" class="relative z-10 space-y-4">
+                            <div>
+                                <label class="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Jumlah Tarik (Rp)</label>
+                                <input type="number" name="amount" min="10000" max="<%= availableBalance %>" required class="w-full bg-[#121212] border border-gray-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-[#E5B887]">
+                            </div>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Bank Tujuan</label>
+                                    <select name="bank_name" required class="w-full bg-[#121212] border border-gray-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-[#E5B887]">
+                                        <option value="BCA">BCA</option>
+                                        <option value="Mandiri">Mandiri</option>
+                                        <option value="BNI">BNI</option>
+                                        <option value="BRI">BRI</option>
+                                        <option value="Gopay">GoPay</option>
+                                        <option value="Ovo">OVO</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">No. Rekening / HP</label>
+                                    <input type="text" name="account_number" required class="w-full bg-[#121212] border border-gray-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-[#E5B887]">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Nama Pemilik Rekening</label>
+                                <input type="text" name="account_name" required class="w-full bg-[#121212] border border-gray-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-[#E5B887]">
+                            </div>
+                            <button type="submit" <%= availableBalance < 10000 ? 'disabled' : '' %> class="w-full bg-gradient-to-r from-[#E5B887] to-[#d4a06d] disabled:opacity-50 disabled:cursor-not-allowed text-[#121212] font-extrabold py-3.5 rounded-xl shadow-lg mt-2 transition-all hover:shadow-[#E5B887]/30">
+                                Ajukan Penarikan
+                            </button>
+                        </form>
+                    </div>
+
+                    <div class="bg-[#1e1e1e]/60 backdrop-blur-md rounded-3xl border border-gray-800 shadow-xl overflow-hidden h-fit">
+                        <div class="p-6 border-b border-gray-800 bg-[#121212]/50">
+                            <h3 class="font-bold text-white flex items-center text-lg"><i class="fas fa-history mr-3 text-gray-400"></i> Riwayat Penarikan</h3>
+                        </div>
+                        <div class="overflow-y-auto custom-scrollbar max-h-[400px]">
+                            <table class="w-full text-left">
+                                <thead class="bg-[#1a1818] text-[10px] uppercase tracking-widest text-gray-500 sticky top-0 z-10">
+                                    <tr>
+                                        <th class="p-4 font-semibold">Tanggal</th>
+                                        <th class="p-4 font-semibold">Jumlah</th>
+                                        <th class="p-4 font-semibold">Tujuan</th>
+                                        <th class="p-4 font-semibold">Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-gray-800/60">
+                                    <% if (withdrawals && withdrawals.length > 0) { %>
+                                        <% withdrawals.forEach(function(wd) { 
+                                            let d = new Date(wd.created_at);
+                                            let tgl = d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short' });
+                                        %>
+                                        <tr class="hover:bg-white/[0.02] transition-colors text-sm">
+                                            <td class="p-4 font-medium text-gray-300"><%= tgl %></td>
+                                            <td class="p-4 font-bold text-[#E5B887]">Rp <%= parseInt(wd.amount).toLocaleString('id-ID') %></td>
+                                            <td class="p-4">
+                                                <div class="font-bold text-white text-xs"><%= wd.bank_name %></div>
+                                                <div class="text-[10px] text-gray-500"><%= wd.account_number %></div>
+                                            </td>
+                                            <td class="p-4">
+                                                <% if(wd.status === 'pending') { %><span class="text-yellow-400 text-[10px] font-bold bg-yellow-900/20 px-2 py-1 rounded-md border border-yellow-500/30">Diproses</span><% } %>
+                                                <% if(wd.status === 'approved') { %><span class="text-green-400 text-[10px] font-bold bg-green-900/20 px-2 py-1 rounded-md border border-green-500/30">Berhasil</span><% } %>
+                                                <% if(wd.status === 'rejected') { %><span class="text-red-400 text-[10px] font-bold bg-red-900/20 px-2 py-1 rounded-md border border-red-500/30">Ditolak</span><% } %>
+                                            </td>
+                                        </tr>
+                                        <% }); %>
+                                    <% } else { %>
+                                        <tr><td colspan="4" class="p-8 text-center text-gray-500 text-sm">Belum ada riwayat penarikan dana.</td></tr>
+                                    <% } %>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            <% } %>
+
+            <% if (page === 'team') { %>
+                <header class="mb-8">
+                    <h1 class="text-4xl font-extrabold text-white mb-2 tracking-tight">Tim & Akses</h1>
+                    <p class="text-gray-400 text-sm">Delegasikan pengelolaan cabang kepada manajer cabang (Sub-Account).</p>
+                </header>
+
+                <% if (typeof teamError !== 'undefined' && teamError) { %>
+                    <div class="mb-6 text-red-400 text-sm font-semibold w-full bg-red-900/20 p-4 rounded-xl border border-red-500/30 flex items-center">
+                        <i class="fas fa-exclamation-triangle mr-3 text-lg"></i> <%= teamError %>
+                    </div>
+                <% } %>
+                <% if (typeof teamSuccess !== 'undefined' && teamSuccess) { %>
+                    <div class="mb-6 text-green-400 text-sm font-semibold w-full bg-green-900/20 p-4 rounded-xl border border-green-500/30 flex items-center shadow-[0_0_15px_rgba(74,222,128,0.1)]">
+                        <i class="fas fa-check-circle mr-3 text-lg"></i> <%= teamSuccess %>
+                    </div>
+                <% } %>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <div class="bg-[#1e1e1e]/60 backdrop-blur-md p-6 rounded-3xl border border-gray-800 shadow-xl relative overflow-hidden h-fit">
+                        <h3 class="font-bold text-white mb-6 flex items-center text-lg">
+                            <i class="fas fa-user-plus mr-3 text-[#E5B887]"></i> Buat Akun Manajer Cabang
+                        </h3>
+                        <form action="/dashboard/sub-account/store" method="POST" class="relative z-10 space-y-4">
+                            <div>
+                                <label class="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Pilih Cabang Dikelola</label>
+                                <select name="seat_id" required class="w-full bg-[#121212] border border-gray-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-[#E5B887]">
+                                    <option value="">-- Pilih Cabang --</option>
+                                    <% myCafes.forEach(function(cafe) { %>
+                                        <option value="<%= cafe.id %>"><%= cafe.name %></option>
+                                    <% }); %>
+                                </select>
+                            </div>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Nama Manajer</label>
+                                    <input type="text" name="name" required class="w-full bg-[#121212] border border-gray-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-[#E5B887]">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Email Login</label>
+                                    <input type="email" name="email" required class="w-full bg-[#121212] border border-gray-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-[#E5B887]">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Password Akses</label>
+                                <input type="password" name="password" minlength="6" required class="w-full bg-[#121212] border border-gray-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-[#E5B887]">
+                            </div>
+                            <button type="submit" class="w-full bg-[#2A2626] hover:bg-gray-700 text-white font-bold py-3.5 rounded-xl border border-gray-600 transition-all mt-4">
+                                Daftarkan Akun
+                            </button>
+                        </form>
+                    </div>
+
+                    <div class="bg-[#1e1e1e]/60 backdrop-blur-md rounded-3xl border border-gray-800 shadow-xl overflow-hidden p-6 h-fit">
+                        <h3 class="font-bold text-white mb-4 flex items-center text-lg">
+                            <i class="fas fa-users mr-3 text-gray-400"></i> Daftar Akun Manajer
+                        </h3>
+                        <div class="space-y-3 max-h-[350px] overflow-y-auto custom-scrollbar pr-2">
+                            <% if (subAccounts && subAccounts.length > 0) { %>
+                                <% subAccounts.forEach(function(acc) { %>
+                                    <div class="bg-[#121212] p-4 rounded-xl border border-gray-700/50 flex justify-between items-center hover:border-gray-600 transition-colors">
+                                        <div class="flex items-center">
+                                            <div class="w-8 h-8 rounded-full bg-gray-800 flex items-center justify-center text-xs mr-3 text-gray-400 font-bold border border-gray-700">
+                                                <%= acc.name.charAt(0) %>
+                                            </div>
+                                            <div>
+                                                <p class="font-bold text-white text-sm"><%= acc.name %></p>
+                                                <p class="text-[10px] text-gray-500"><%= acc.email %></p>
+                                            </div>
+                                        </div>
+                                        <span class="bg-[#E5B887]/10 text-[#E5B887] text-[10px] font-bold px-2.5 py-1 rounded-md border border-[#E5B887]/30 text-center leading-tight">
+                                            Cabang ID<br><%= acc.seat_id %>
+                                        </span>
+                                    </div>
+                                <% }); %>
+                            <% } else { %>
+                                <p class="text-xs text-gray-500 italic text-center py-4">Belum ada akun manajer cabang yang dibuat.</p>
+                            <% } %>
+                        </div>
+                    </div>
+                </div>
+            <% } %>
+
+        </div>
+    </main>
+
+    <div id="kasirModal" class="fixed inset-0 bg-[#121212]/90 z-[100] hidden flex items-center justify-center p-4 backdrop-blur-sm">
+        <div class="bg-[#1e1e1e] rounded-3xl w-full max-w-4xl border border-gray-700 shadow-2xl flex flex-col h-[90vh] overflow-hidden">
+            
+            <div class="p-6 border-b border-gray-800 flex justify-between items-center shrink-0 bg-[#1a1818]">
+                <div>
+                    <h2 class="text-2xl font-bold text-white flex items-center">
+                        <i class="fas fa-desktop text-[#E5B887] mr-3"></i> 
+                        Kasir Walk-in: <span id="modalCafeName" class="ml-2 text-gray-300"></span>
+                    </h2>
+                    <p class="text-sm text-gray-400 mt-1">Klik kursi untuk mengunci (merah) atau membuka (abu-abu).</p>
+                </div>
+                <div class="flex items-center space-x-6">
+                    <div class="bg-[#121212] px-4 py-2 rounded-xl border border-gray-800 flex flex-col items-center">
+                        <span class="text-[10px] text-gray-500 font-bold uppercase tracking-widest">Tersedia</span>
+                        <span id="modalAvailableSlots" class="font-black text-[#E5B887] text-xl leading-none mt-1">0</span>
+                    </div>
+                    <button onclick="closeKasirModal()" class="text-gray-500 hover:text-red-400 hover:bg-red-900/20 transition-colors duration-300 w-10 h-10 flex items-center justify-center rounded-full bg-[#121212] border border-gray-800">
+                        <i class="fas fa-times text-lg"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="p-4 bg-[#121212] border-b border-gray-800 flex justify-center space-x-8 text-xs font-semibold tracking-wider text-gray-400 shrink-0">
+                <div class="flex items-center">
+                    <div class="w-5 h-5 bg-[#2A2626] rounded-md mr-3 border border-gray-600"></div> Kosong (Tersedia)
+                </div>
+                <div class="flex items-center">
+                    <div class="w-5 h-5 bg-red-900/80 rounded-md mr-3 border border-red-500/50"></div> Terisi (Dikunci Kasir)
+                </div>
+            </div>
+
+            <div class="flex-grow relative overflow-auto custom-scrollbar p-6 bg-[#1a1818]">
+                <div id="modalSeatMap" class="w-full h-[500px] relative bg-[#121212] rounded-2xl border border-gray-800 shadow-inner" style="background-image: radial-gradient(#2A2626 1.5px, transparent 1.5px); background-size: 25px 25px;">
+                    <div class="w-full h-10 bg-[#1e1e1e] flex items-center justify-center border-b border-gray-800 rounded-t-2xl absolute top-0 left-0 z-10">
+                        <span class="text-xs font-bold text-gray-500 tracking-[0.3em] uppercase">⬇️ Area Meja Kasir / Bar ⬇️</span>
+                    </div>
+                    <div id="modalSeatsWrapper" class="absolute inset-0 top-10"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentCafeId = null;
+
+        document.querySelectorAll('.btn-kasir').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const data = this.dataset;
+                currentCafeId = data.id;
+                document.getElementById('modalCafeName').innerText = data.name;
+                document.getElementById('modalAvailableSlots').innerText = data.available;
+                
+                const wrapper = document.getElementById('modalSeatsWrapper');
+                wrapper.innerHTML = ''; 
+
+                let layout = []; 
+                let locked = [];
+                
+                try { if(data.layout) layout = JSON.parse(data.layout); } catch(e){}
+                try { if(data.locked) locked = JSON.parse(data.locked); } catch(e){}
+
+                if (layout && layout.length > 0) {
+                    layout.forEach(s => {
+                        const isLocked = locked.includes(s.label);
+                        createKasirSeat(s.label, s.x, s.y, isLocked);
+                    });
+                } else {
+                    wrapper.classList.add('flex', 'items-center', 'justify-center');
+                    const grid = document.createElement('div');
+                    grid.className = 'grid grid-cols-5 md:grid-cols-8 gap-4 p-10';
+                    for(let i=1; i<= parseInt(data.capacity); i++){
+                        let row = String.fromCharCode(65 + Math.floor((i-1)/8));
+                        let col = ((i-1)%8) + 1;
+                        let label = row+col;
+                        const isLocked = locked.includes(label);
+                        
+                        const btn = document.createElement('div');
+                        btn.className = `flex items-center justify-center font-bold rounded-xl cursor-pointer transition-all duration-200 shadow-sm w-12 h-12 text-xs border-2 ${isLocked ? 'bg-red-900/80 border-red-500/50 text-red-300' : 'bg-[#2A2626] border-gray-600 text-gray-400 hover:border-[#E5B887] hover:text-white'}`;
+                        btn.innerText = label;
+                        btn.onclick = () => toggleSeatStatus(btn, label);
+                        grid.appendChild(btn);
+                    }
+                    wrapper.appendChild(grid);
+                }
+                document.getElementById('kasirModal').classList.remove('hidden');
+            });
+        });
+
+        function createKasirSeat(label, x, y, isLocked) {
+            const wrapper = document.getElementById('modalSeatsWrapper');
+            wrapper.classList.remove('flex', 'items-center', 'justify-center');
+            
+            const btn = document.createElement('div');
+            btn.className = `absolute flex items-center justify-center font-bold rounded-xl cursor-pointer transition-all duration-200 shadow-sm w-[45px] h-[45px] text-xs border-2 ${isLocked ? 'bg-red-900/80 border-red-500/50 text-red-300 scale-95' : 'bg-[#2A2626] border-gray-600 text-gray-400 hover:border-[#E5B887] hover:text-white hover:scale-105'}`;
+            btn.style.left = x + 'px'; 
+            btn.style.top = (y - 10) + 'px'; 
+            btn.innerText = label;
+            btn.onclick = () => toggleSeatStatus(btn, label);
+            wrapper.appendChild(btn);
+        }
+
+        function closeKasirModal() {
+            document.getElementById('kasirModal').classList.add('hidden');
+            window.location.reload(); 
+        }
+
+        async function toggleSeatStatus(btnElement, label) {
+            btnElement.style.opacity = '0.5'; 
+            btnElement.style.pointerEvents = 'none';
+            
+            try {
+                const res = await fetch(`/cafe/${currentCafeId}/toggle-seat`, { 
+                    method: 'POST', 
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ seat_label: label }) 
+                });
+                const data = await res.json();
+                
+                if(data.success) {
+                    const isNowLocked = data.locked_seats.includes(label);
+                    if(btnElement.classList.contains('absolute')) {
+                        btnElement.className = `absolute flex items-center justify-center font-bold rounded-xl cursor-pointer transition-all duration-200 shadow-sm w-[45px] h-[45px] text-xs border-2 ${isNowLocked ? 'bg-red-900/80 border-red-500/50 text-red-300 scale-95' : 'bg-[#2A2626] border-gray-600 text-gray-400 hover:border-[#E5B887] hover:text-white hover:scale-105'}`;
+                    } else {
+                        btnElement.className = `flex items-center justify-center font-bold rounded-xl cursor-pointer transition-all duration-200 shadow-sm w-12 h-12 text-xs border-2 ${isNowLocked ? 'bg-red-900/80 border-red-500/50 text-red-300' : 'bg-[#2A2626] border-gray-600 text-gray-400 hover:border-[#E5B887] hover:text-white'}`;
+                    }
+                    document.getElementById('modalAvailableSlots').innerText = data.available_slots;
+                } else {
+                    alert('Gagal: ' + (data.error || 'Kapasitas sudah habis!'));
+                }
+            } catch (e) { 
+                alert('Gagal menghubungi server.'); 
+            } finally { 
+                btnElement.style.opacity = '1'; 
+                btnElement.style.pointerEvents = 'auto';
+            }
+        }
+    </script>
+</body>
+</html>
